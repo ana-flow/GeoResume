@@ -1,0 +1,29 @@
+# --- Python environment ---
+.venv/
+venv/
+ENV/
+env/
+bin/
+lib/
+include/
+
+# --- Python cache & bytecode ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# --- Streamlit logs & configuration ---
+.streamlit/
+
+# --- OS generated files ---
+.DS_Store
+Thumbs.db
+
+# --- Project specific (Temporary resume outputs) ---
+# Игнорируем сгенерированные PDF и временный HTML-код,
+# чтобы в репозитории оставался только чистый код шаблонов
+*.pdf
+output/
+tmp/
