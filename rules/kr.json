@@ -1,0 +1,143 @@
+{
+  "country_code": "KR",
+  "country_name": "South Korea",
+  "document_title": "이력서 (Iryoseo)",
+  "layout_rules": {
+    "salary_allowed": true,
+    "employment_type_allowed": true,
+    "interests_allowed": false,
+    "summary_allowed": false,
+    "format_type": "tabular_grid",
+    "max_pages": 2,
+    "photo_allowed": true,
+    "photo_required": true,
+    "jasoseo_allowed": true,
+    "photo_specs": {
+      "aspect_ratio": "3:4",
+      "dimensions_cm": "3x4 or 3.5x4.5",
+      "background": "white_or_light_neutral",
+      "style": "formal_business_attire"
+    },
+    "birthdate_allowed": true,
+    "marital_status_allowed": false,
+    "fair_hiring_compliance": {
+      "forbid_physical_attributes": true,
+      "forbid_family_background": true,
+      "forbid_property_info": true,
+      "forbid_region_of_origin": true
+    },
+    "signature_block_required": true,
+    "declaration_text": "위에 기재한 사항은 사실과 틀림이 없습니다 (The information stated above is true and correct)"
+  },
+  "sections_order": [
+    "personal_info",
+    "education",
+    "experience_and_activities",
+    "languages_and_certifications",
+    "skills",
+    "declaration_and_signature"
+  ],
+  "sections_config": {
+    "personal_info": {
+      "korean_header": "인적사항",
+      "required_fields": [
+        "photo",
+        "full_name_kr",
+        "full_name_en",
+        "birth_date",
+        "phone",
+        "email",
+        "address"
+      ],
+      "optional_fields": [
+        "full_name_hanja",
+        "military_service_status"
+      ],
+      "forbidden_fields": [
+        "height",
+        "weight",
+        "marital_status",
+        "family_relations",
+        "parents_occupation"
+      ]
+    },
+    "education": {
+      "korean_header": "학력사항",
+      "required_fields": [
+        "period",
+        "institution_and_major",
+        "gpa",
+        "gpa_scale",
+        "graduation_status"
+      ],
+      "graduation_status_options": [
+        "졸업 (Graduated)",
+        "졸업예정 (Expected)",
+        "재학중 (Enrolled)",
+        "수료 (Completed)"
+      ],
+      "gpa_scales": [
+        "4.5",
+        "4.3",
+        "4.0"
+      ],
+      "date_format": "YYYY.MM",
+      "sorting": "chronological_or_reverse"
+    },
+    "experience_and_activities": {
+      "korean_header": "경력 및 활동사항",
+      "required_fields": [
+        "period",
+        "description",
+        "activity_type",
+        "organization_and_location"
+      ],
+      "activity_type_options": [
+        "정규직 (Full-time)",
+        "인턴 (Intern)",
+        "교내봉사 (Campus Volunteer)",
+        "사회봉사 (Community Service)",
+        "대외활동 (Extracurricular Activity)"
+      ],
+      "date_format": "YYYY.MM",
+      "sorting": "reverse_chronological"
+    },
+    "languages_and_certifications": {
+      "korean_header": "어학 및 자격증",
+      "required_fields": [
+        "language_or_category",
+        "test_or_certificate_name",
+        "score_or_grade",
+        "acquisition_date",
+        "issuing_authority"
+      ],
+      "common_tests": [
+        "TOEIC",
+        "TOEIC Speaking",
+        "OPIc",
+        "TOPIK",
+        "JLPT",
+        "HSK"
+      ],
+      "date_format": "YYYY.MM.DD"
+    },
+    "skills": {
+      "korean_header": "보유기술 및 능력",
+      "proficiency_levels": [
+        "상 (High)",
+        "중 (Intermediate)",
+        "하 (Basic)"
+      ]
+    },
+    "declaration_and_signature": {
+      "korean_header": "확인 및 서명",
+      "required_fields": [
+        "declaration_statement",
+        "submission_date",
+        "applicant_name",
+        "signature_or_seal"
+      ],
+      "date_format": "YYYY년 MM월 DD일"
+    }
+  }
+}

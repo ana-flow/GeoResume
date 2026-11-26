@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ personal_info.full_name_en or personal_info.full_name_local or "Resume" }} - 이력서</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        body {
+            font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+            font-size: 10pt;
+            color: #000;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .doc-title {
+            text-align: center;
+            font-size: 24pt;
+            font-weight: bold;
+            letter-spacing: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-heading {
+            font-size: 11pt;
+            font-weight: bold;
+            margin: 16px 0 6px 0;
+            border-left: 4px solid #222;
+            padding-left: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+
+        th, td {
+            border: 1px solid #444;
+            padding: 7px 10px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #f2f4f7;
+            font-weight: bold;
+            text-align: center;
+            width: 22%;
+        }
+
+        .photo-cell {
+            width: 115px;
+            height: 150px;
+            text-align: center;
+            padding: 4px;
+            background-color: #fafafa;
+        }
+
+        .photo-cell img {
+            width: 105px;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .signature-block {
+            margin-top: 35px;
+            text-align: center;
+        }
+
+        .signature-block p {
+            margin: 8px 0;
+        }
+
+        .sign-line {
+            text-align: right;
+            margin-top: 20px;
+            padding-right: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="doc-title">이 력 서</div>
+
+<div class="section-heading">인적사항 (Personal Information)</div>
+<table>
+    <tr>
+        <td rowspan="5" class="photo-cell">
+            {% if personal_info.photo_base64 %}
+            <img src="data:image/png;base64,{{ personal_info.photo_base64 }}" alt="Photo">
+            {% else %}
+            <span style="color:#888; font-size:8.5pt;">사진 (3x4 cm)<br>(Photo)</span>
+            {% endif %}
+        </td>
+        <th>성명 (한글/현지)<br><small>(Name - Local/KR)</small></th>
+        <td>{{ personal_info.full_name_local or "-" }}</td>
+        <th>영문<br><small>(English Name)</small></th>
+        <td>{{ personal_info.full_name_en or "-" }}</td>
+    </tr>
+    <tr>
+        <th>생년월일<br><small>(Date of Birth)</small></th>
+        <td>{{ personal_info.birth_date or "-" }}</td>
+        <th>휴대폰<br><small>(Mobile Phone)</small></th>
+        <td>{{ personal_info.phone or "-" }}</td>
+    </tr>
+    <tr>
+        <th>E-mail<br><small>(Email)</small></th>
+        <td colspan="3">{{ (personal_info.email | contact_link | safe) if personal_info.email else "-" }}</td>
+    </tr>
+    <tr>
+        <th>주소<br><small>(Address)</small></th>
+        <td colspan="3">{{ personal_info.location or "-" }}</td>
+    </tr>
+    <tr>
+        <th>기타 연락처<br><small>(Other Contacts)</small></th>
+        <td colspan="3">
+            {% set ns = namespace(items=[]) %}
+            {% for link in extra_contacts %}
+            {% if link.value and link.value.strip() %}
+            {% set formatted_val = link.value.strip() | contact_link %}
+            {% set line = (link.label ~ ": " if link.label and link.label.strip() else "") ~ formatted_val %}
+            {% set _ = ns.items.append(line | safe) %}
+            {% endif %}
+            {% endfor %}
+            {% if ns.items %}
+            {% for item in ns.items %}
+            <div>{{ item }}</div>
+            {% endfor %}
+            {% else %}
+            -
+            {% endif %}
+        </td>
+    </tr>
+</table>
+
+<div class="section-heading">희망근무조건 (Target Preferences)</div>
+<table>
+    <tr>
+        <th>희망직무<br><small>(Desired Position)</small></th>
+        <td>{{ career_target.position or "-" }}</td>
+        <th>희망연봉<br><small>(Expected Salary)</small></th>
+        <td>{{ career_target.expected_salary or "회사내규에 따름 (Negotiable)" }}</td>
+    </tr>
+    <tr>
+        <th>고용형태<br><small>(Employment Type)</small></th>
+        <td colspan="3">
+            {% if career_target.employment_types %}
+            {{ career_target.employment_types | join(", ") }}
+            {% else %}
+            -
+            {% endif %}
+        </td>
+    </tr>
+</table>
+
+{% set ns = namespace(show_gpa=false) %}
+{% for edu in education %}
+{% if edu.gpa and edu.gpa.strip() %}
+{% set ns.show_gpa = true %}
+{% endif %}
+{% endfor %}
+
+<div class="section-heading">학력사항 (Education)</div>
+<table>
+    <thead>
+    <tr>
+        <th style="width: 22%;">재학기간<br><small>(Period)</small></th>
+        <th style="width: {{ '58%' if ns.show_gpa else '78%' }};">학교명 및 전공<br><small>(Institution &amp; Major)</small>
+        </th>
+        {% if ns.show_gpa %}
+        <th style="width: 20%;">학점<br><small>(GPA)</small></th>
+        {% endif %}
+    </tr>
+    </thead>
+    <tbody>
+    {% for edu in education %}
+    {% if edu.institution or edu.major %}
+    <tr>
+        <td style="text-align: center;">{{ edu.period }}</td>
+        <td><strong>{{ edu.institution }}</strong>{% if edu.major %} — {{ edu.major }}{% endif %}</td>
+        {% if ns.show_gpa %}
+        <td style="text-align: center;">{{ edu.gpa or "-" }}</td>
+        {% endif %}
+    </tr>
+    {% endif %}
+    {% endfor %}
+    </tbody>
+</table>
+
+<div class="section-heading">경력 및 활동사항 (Experience &amp; Activities)</div>
+<table>
+    <thead>
+    <tr>
+        <th style="width: 22%;">기간<br><small>(Period)</small></th>
+        <th style="width: 28%;">기관명 / 직위<br><small>(Company &amp; Role)</small></th>
+        <th style="width: 50%;">주요업무 및 내용<br><small>(Description)</small></th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for exp in experience %}
+    {% if exp.company or exp.role %}
+    <tr>
+        <td style="text-align: center;">{{ exp.period }}</td>
+        <td><strong>{{ exp.company }}</strong>{% if exp.role %}<br><small>{{ exp.role }}</small>{% endif %}</td>
+        <td style="white-space: pre-line;">{{ exp.description }}</td>
+    </tr>
+    {% endif %}
+    {% endfor %}
+    </tbody>
+</table>
+
+{% set ns_cert = namespace(has_items=false) %}
+{% for cert in certifications %}
+{% if cert.name and cert.name.strip() %}{% set ns_cert.has_items = true %}{% endif %}
+{% endfor %}
+{% if ns_cert.has_items %}
+<div class="section-heading">보유자격증 및 면허 (Certifications &amp; Licenses)</div>
+<table>
+    <thead>
+    <tr>
+        <th style="width: 22%;">취득일<br><small>(Date)</small></th>
+        <th style="width: 48%;">자격증명<br><small>(Certification / License)</small></th>
+        <th style="width: 30%;">발행기관<br><small>(Issuing Organization)</small></th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for cert in certifications %}
+    {% if cert.name and cert.name.strip() %}
+    <tr>
+        <td style="text-align: center;">{{ cert.date or "-" }}</td>
+        <td><strong>{{ cert.name }}</strong></td>
+        <td style="text-align: center;">{{ cert.issuer or "-" }}</td>
+    </tr>
+    {% endif %}
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+{% set ns_act = namespace(has_items=false) %}
+{% for act in activities %}
+{% if act.organization or act.description %}{% set ns_act.has_items = true %}{% endif %}
+{% endfor %}
+{% if ns_act.has_items %}
+<div class="section-heading">주요활동 및 사회경험 (Activities &amp; Volunteering)</div>
+<table>
+    <thead>
+    <tr>
+        <th style="width: 22%;">기간<br><small>(Period)</small></th>
+        <th style="width: 28%;">활동기관 / 역할<br><small>(Organization &amp; Role)</small></th>
+        <th style="width: 50%;">활동내용<br><small>(Description)</small></th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for act in activities %}
+    {% if act.organization or act.description %}
+    <tr>
+        <td style="text-align: center;">{{ act.period or "-" }}</td>
+        <td><strong>{{ act.organization }}</strong>{% if act.role %}<br><small>{{ act.role }}</small>{% endif %}</td>
+        <td style="white-space: pre-line;">{{ act.description }}</td>
+    </tr>
+    {% endif %}
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+<div class="section-heading">보유기술 및 능력 (Core Skills)</div>
+<table>
+    <tr>
+        <th>핵심역량 / 기술<br><small>(Core Skills)</small></th>
+        <td>{{ skills or "-" }}</td>
+    </tr>
+</table>
+
+<div class="signature-block">
+    <p>위에 기재한 사항은 사실과 틀림이 없습니다.<br><small>(I declare that the information stated above is true and accurate.)</small>
+    </p>
+    <p>{{ current_date }}</p>
+    <div class="sign-line">성 명 (Name) : {{ personal_info.full_name_local or personal_info.full_name_en }} &nbsp;&nbsp;
+        (인)
+    </div>
+</div>
+
+{% if jasoseo and (jasoseo.background or jasoseo.personality or jasoseo.motivation or jasoseo.aspiration or
+jasoseo.special_notes) %}
+<div class="page-break">
+    <div class="doc-title">자 기 소 개 서</div>
+
+    {% if jasoseo.background %}
+    <div class="section-heading">성장과정 (Background &amp; Upbringing)</div>
+    <div class="jasoseo-box">{{ jasoseo.background }}</div>
+    {% endif %}
+
+    {% if jasoseo.personality %}
+    <div class="section-heading">성격소개 (Personality &amp; Strengths)</div>
+    <div class="jasoseo-box">{{ jasoseo.personality }}</div>
+    {% endif %}
+
+    {% if jasoseo.motivation %}
+    <div class="section-heading">지원동기 (Motivation for Applying)</div>
+    <div class="jasoseo-box">{{ jasoseo.motivation }}</div>
+    {% endif %}
+
+    {% if jasoseo.aspiration %}
+    <div class="section-heading">희망업무 및 포부 (Target Role &amp; Future Goals)</div>
+    <div class="jasoseo-box">{{ jasoseo.aspiration }}</div>
+    {% endif %}
+
+    {% if jasoseo.special_notes %}
+    <div class="section-heading">특기사항 (Special Skills &amp; Notes)</div>
+    <div class="jasoseo-box">{{ jasoseo.special_notes }}</div>
+    {% endif %}
+</div>
+{% endif %}
+</body>
+</html>

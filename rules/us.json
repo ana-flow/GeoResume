@@ -1,0 +1,90 @@
+{
+  "country_code": "US",
+  "country_name": "United States",
+  "layout_rules": {
+    "salary_allowed": false,
+    "employment_type_allowed": false,
+    "interests_allowed": true,
+    "summary_allowed": true,
+    "max_pages": 1,
+    "photo_allowed": false,
+    "birthdate_allowed": false,
+    "marital_status_allowed": false,
+    "references_line_allowed": false,
+    "jasoseo_allowed": false,
+    "margin_inches_min": 1.0,
+    "font_size_min_pt": 10
+  },
+  "sections_order": [
+    "header",
+    "objective",
+    "education",
+    "experience",
+    "leadership",
+    "skills_and_interests"
+  ],
+  "sections_config": {
+    "header": {
+      "required_fields": [
+        "full_name",
+        "phone",
+        "email",
+        "location"
+      ],
+      "optional_fields": [
+        "linkedin",
+        "website"
+      ],
+      "forbidden_fields": [
+        "photo",
+        "age",
+        "birth_date",
+        "gender",
+        "marital_status"
+      ]
+    },
+    "objective": {
+      "enabled": true,
+      "description": "Optional summary or career objective focusing on what you bring to the employer."
+    },
+    "education": {
+      "required_fields": [
+        "institution",
+        "degree",
+        "location",
+        "graduation_date"
+      ],
+      "optional_fields": [
+        "gpa",
+        "relevant_coursework",
+        "honors"
+      ],
+      "date_format": "Month Year",
+      "sorting": "reverse_chronological"
+    },
+    "experience": {
+      "required_fields": [
+        "title",
+        "organization",
+        "location",
+        "start_date",
+        "end_date",
+        "bullet_points"
+      ],
+      "description": "Descriptions must begin with action verbs and focus on accomplishments/quantifiable results.",
+      "sorting": "reverse_chronological"
+    },
+    "leadership": {
+      "enabled": true,
+      "description": "Extracurricular leadership, student groups, or community service demonstrating soft skills."
+    },
+    "skills_and_interests": {
+      "enabled": true,
+      "categories": [
+        "Technical",
+        "Languages",
+        "Interests"
+      ]
+    }
+  }
+}
