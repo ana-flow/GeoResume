@@ -1,10 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% if jasoseo and (jasoseo.background or jasoseo.personality or jasoseo.motivation or jasoseo.aspiration or
+jasoseo.special_notes) %}
+<div class="page-break">
+    <div class="doc-title">자 기 소 개 서</div>
 
-</body>
-</html>
+    {% if jasoseo.background %}
+    <div class="section-heading">성장과정 (Background &amp; Upbringing)</div>
+    <div class="jasoseo-box">{{ jasoseo.background }}</div>
+    {% endif %}
+
+    {% if jasoseo.personality %}
+    <div class="section-heading">성격소개 (Personality &amp; Strengths)</div>
+    <div class="jasoseo-box">{{ jasoseo.personality }}</div>
+    {% endif %}
+
+    {% if jasoseo.motivation %}
+    <div class="section-heading">지원동기 (Motivation for Applying)</div>
+    <div class="jasoseo-box">{{ jasoseo.motivation }}</div>
+    {% endif %}
+
+    {% if jasoseo.aspiration %}
+    <div class="section-heading">희망업무 및 포부 (Target Role &amp; Future Goals)</div>
+    <div class="jasoseo-box">{{ jasoseo.aspiration }}</div>
+    {% endif %}
+
+    {% if jasoseo.special_notes %}
+    <div class="section-heading">특기사항 (Special Skills &amp; Notes)</div>
+    <div class="jasoseo-box">{{ jasoseo.special_notes }}</div>
+    {% endif %}
+</div>
+{% endif %}

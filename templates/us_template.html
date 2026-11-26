@@ -1,214 +1,90 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ personal_info.full_name_en or personal_info.full_name_local or "Resume" }} - Resume</title>
-    <style>
-        @page {
-            size: letter;
-            margin: 0.75in;
-        }
+{% extends "base_resume.html" %}
 
-        body {
-            font-family: "Georgia", "Times New Roman", serif;
-            font-size: 10.5pt;
-            line-height: 1.4;
-            color: #111;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-        }
+{% block html_lang %}en{% endblock %}
 
-        .header {
-            text-align: center;
-            border-bottom: 1.5px solid #000;
-            padding-bottom: 10px;
-            margin-bottom: 14px;
-        }
+{% block title %}{{ personal_info.full_name_en or personal_info.full_name_local or "Resume" }} - Resume{% endblock %}
 
-        .header h1 {
-            margin: 0 0 4px 0;
-            font-size: 20pt;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+{% block page_style %}
+@page {
+    size: letter;
+    margin: 0.75in;
+}
+{% endblock %}
 
-        .contact-line {
-            font-size: 9.5pt;
-            color: inherit;
-        {
-        % if personal_info . email %
-        } {
-        % set _ = main_contacts . append(personal_info . email | contact_link | safe) %
-        } {
-        % endif %
-        }
-        }
+{% block base_style %}
+body {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 10.5pt;
+    line-height: 1.4;
+    color: #111;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
 
-        .extra-contact-item {
-            font-size: 9.5pt;
-            color: #333;
-            margin-top: 2px;
-        }
+.header {
+    text-align: center;
+    border-bottom: 1.5px solid #000;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+}
 
-        .section {
-            margin-bottom: 14px;
-        }
+.header h1 {
+    margin: 0 0 4px 0;
+    font-size: 20pt;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
 
-        .section-title {
-            font-size: 11pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            border-bottom: 1px solid #000;
-            margin-bottom: 8px;
-            padding-bottom: 2px;
-        }
+.contact-line {
+    font-size: 9.5pt;
+    color: #333;
+}
 
-        .entry {
-            margin-bottom: 10px;
-        }
+.contact-line a {
+    color: inherit;
+}
 
-        .entry-header {
-            display: flex;
-            justify-content: space-between;
-            font-weight: bold;
-        }
+.extra-contact-item {
+    font-size: 9.5pt;
+    color: #333;
+    margin-top: 2px;
+}
 
-        .entry-sub {
-            font-style: italic;
-            margin-bottom: 4px;
-        }
+.section {
+    margin-bottom: 14px;
+}
 
-        .description {
-            white-space: pre-line;
-            margin: 0;
-        }
-    </style>
-</head>
-<body>
-<div class="header">
-    <h1>{{ personal_info.full_name_en or personal_info.full_name_local }}</h1>
-    <div class="contact-line">
-        {% set main_contacts = [] %}
-        {% if personal_info.location %}{% set _ = main_contacts.append(personal_info.location) %}{% endif %}
-        {% if personal_info.phone %}{% set _ = main_contacts.append(personal_info.phone) %}{% endif %}
-        {% if personal_info.email %}{% set _ = main_contacts.append(personal_info.email) %}{% endif %}
-        {{ main_contacts | join(" &bull; ") }}
-    </div>
-    {% for link in extra_contacts %}
-    {% if link.value %}
-    <div class="extra-contact-item">
-        {% if link.label %}{{ link.label }}: {% endif %}{{ link.value | contact_link | safe }}
-    </div>
-    {% endif %}
-    {% endfor %}
-</div>
+.section-title {
+    font-size: 11pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 1px solid #000;
+    margin-bottom: 8px;
+    padding-bottom: 2px;
+}
 
-{% if career_target.position or career_target.summary %}
-<div class="section">
-    <div class="section-title">Objective &amp; Summary</div>
-    {% if career_target.position %}
-    <div><strong>Target Role:</strong> {{ career_target.position }}</div>
-    {% endif %}
-    {% if career_target.summary %}<p style="margin: 4px 0 0 0;">{{ career_target.summary }}</p>{% endif %}
-</div>
-{% endif %}
+.entry {
+    margin-bottom: 10px;
+}
 
-{% if education %}
-<div class="section">
-    <div class="section-title">Education</div>
-    {% for edu in education %}
-    {% if edu.institution or edu.major %}
-    <div class="entry">
-        <div class="entry-header">
-            <span>{{ edu.institution }}</span>
-            <span>{{ edu.period }}</span>
-        </div>
-        <div class="entry-sub">
-            {{ edu.major }}{% if edu.gpa %} | GPA: {{ edu.gpa }}{% endif %}
-        </div>
-    </div>
-    {% endif %}
-    {% endfor %}
-</div>
-{% endif %}
+.entry-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+}
 
-{% set ns_cert = namespace(has_items=false) %}
-{% for cert in certifications %}
-{% if cert.name and cert.name.strip() %}{% set ns_cert.has_items = true %}{% endif %}
-{% endfor %}
-{% if ns_cert.has_items %}
-<div class="section">
-    <div class="section-title">Certifications &amp; Licenses</div>
-    {% for cert in certifications %}
-    {% if cert.name and cert.name.strip() %}
-    <div class="entry">
-        <div class="entry-header">
-            <span>{{ cert.name }}{% if cert.issuer %} — {{ cert.issuer }}{% endif %}</span>
-            <span>{{ cert.date }}</span>
-        </div>
-    </div>
-    {% endif %}
-    {% endfor %}
-</div>
-{% endif %}
+.entry-sub {
+    font-style: italic;
+    margin-bottom: 4px;
+}
 
-{% set ns_act = namespace(has_items=false) %}
-{% for act in activities %}
-{% if act.organization or act.description %}{% set ns_act.has_items = true %}{% endif %}
-{% endfor %}
-{% if ns_act.has_items %}
-<div class="section">
-    <div class="section-title">Leadership, Activities &amp; Volunteering</div>
-    {% for act in activities %}
-    {% if act.organization or act.description %}
-    <div class="entry">
-        <div class="entry-header">
-            <span>{{ act.organization }}</span>
-            <span>{{ act.period }}</span>
-        </div>
-        {% if act.role %}
-        <div class="entry-sub">{{ act.role }}</div>
-        {% endif %}
-        {% if act.description %}
-        <div class="description">{{ act.description }}</div>
-        {% endif %}
-    </div>
-    {% endif %}
-    {% endfor %}
-</div>
-{% endif %}
+.description {
+    white-space: pre-line;
+    margin: 0;
+}
+{% endblock %}
 
-{% if experience %}
-<div class="section">
-    <div class="section-title">Experience</div>
-    {% for exp in experience %}
-    {% if exp.company or exp.role %}
-    <div class="entry">
-        <div class="entry-header">
-            <span>{{ exp.company }}</span>
-            <span>{{ exp.period }}</span>
-        </div>
-        <div class="entry-sub">{{ exp.role }}</div>
-        {% if exp.description %}
-        <div class="description">{{ exp.description }}</div>
-        {% endif %}
-    </div>
-    {% endif %}
-    {% endfor %}
-</div>
-{% endif %}
-
-{% if skills or interests %}
-<div class="section">
-    <div class="section-title">Skills &amp; Additional Information</div>
-    {% if skills %}
-    <div><strong>Core Skills:</strong> {{ skills }}</div>
-    {% endif %}
-    {% if interests %}
-    <div><strong>Interests:</strong> {{ interests }}</div>
-    {% endif %}
-</div>
-{% endif %}
-</body>
-</html>
+{% block body %}
+{% include "partials/us_sections.html" %}
+{% endblock %}

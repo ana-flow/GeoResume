@@ -1,10 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% macro render_kr_extra_contacts(extra_contacts) %}
+    {% set ns = namespace(items=[]) %}
+    {% for link in extra_contacts %}
+        {% if link.value and link.value.strip() %}
+            {% set formatted_val = link.value.strip() | contact_link %}
+            {% set line = (link.label ~ ": " if link.label and link.label.strip() else "") ~ formatted_val %}
+            {% set _ = ns.items.append(line | safe) %}
+        {% endif %}
+    {% endfor %}
+    {% if ns.items %}
+        {% for item in ns.items %}
+            <div>{{ item }}</div>
+        {% endfor %}
+    {% else %}
+        -
+    {% endif %}
+{% endmacro %}
 
-</body>
-</html>
+{% macro render_us_extra_contacts(extra_contacts) %}
+    {% for link in extra_contacts %}
+        {% if link.value %}
+            <div class="extra-contact-item">
+                {% if link.label %}{{ link.label }}: {% endif %}{{ link.value | contact_link | safe }}
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endmacro %}

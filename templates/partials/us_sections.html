@@ -1,0 +1,120 @@
+{% from "macros.html" import render_us_extra_contacts %}
+
+<div class="header">
+    <h1>{{ personal_info.full_name_en or personal_info.full_name_local }}</h1>
+    <div class="contact-line">
+        {% set main_contacts = [] %}
+        {% if personal_info.location %}{% set _ = main_contacts.append(personal_info.location) %}{% endif %}
+        {% if personal_info.phone %}{% set _ = main_contacts.append(personal_info.phone) %}{% endif %}
+        {% if personal_info.email %}{% set _ = main_contacts.append(personal_info.email | contact_link | safe) %}{% endif %}
+        {{ main_contacts | join(" &bull; ") }}
+    </div>
+    {{ render_us_extra_contacts(extra_contacts) }}
+</div>
+
+{% if career_target.position or career_target.summary %}
+<div class="section">
+    <div class="section-title">Objective &amp; Summary</div>
+    {% if career_target.position %}
+    <div><strong>Target Role:</strong> {{ career_target.position }}</div>
+    {% endif %}
+    {% if career_target.summary %}<p style="margin: 4px 0 0 0;">{{ career_target.summary }}</p>{% endif %}
+</div>
+{% endif %}
+
+{% if education %}
+<div class="section">
+    <div class="section-title">Education</div>
+    {% for edu in education %}
+    {% if edu.institution or edu.major %}
+    <div class="entry">
+        <div class="entry-header">
+            <span>{{ edu.institution }}</span>
+            <span>{{ edu.period }}</span>
+        </div>
+        <div class="entry-sub">
+            {{ edu.major }}{% if edu.gpa %} | GPA: {{ edu.gpa }}{% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% set ns_cert = namespace(has_items=false) %}
+{% for cert in certifications %}
+{% if cert.name and cert.name.strip() %}{% set ns_cert.has_items = true %}{% endif %}
+{% endfor %}
+{% if ns_cert.has_items %}
+<div class="section">
+    <div class="section-title">Certifications &amp; Licenses</div>
+    {% for cert in certifications %}
+    {% if cert.name and cert.name.strip() %}
+    <div class="entry">
+        <div class="entry-header">
+            <span>{{ cert.name }}{% if cert.issuer %} — {{ cert.issuer }}{% endif %}</span>
+            <span>{{ cert.date }}</span>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% set ns_act = namespace(has_items=false) %}
+{% for act in activities %}
+{% if act.organization or act.description %}{% set ns_act.has_items = true %}{% endif %}
+{% endfor %}
+{% if ns_act.has_items %}
+<div class="section">
+    <div class="section-title">Leadership, Activities &amp; Volunteering</div>
+    {% for act in activities %}
+    {% if act.organization or act.description %}
+    <div class="entry">
+        <div class="entry-header">
+            <span>{{ act.organization }}</span>
+            <span>{{ act.period }}</span>
+        </div>
+        {% if act.role %}
+        <div class="entry-sub">{{ act.role }}</div>
+        {% endif %}
+        {% if act.description %}
+        <div class="description">{{ act.description }}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if experience %}
+<div class="section">
+    <div class="section-title">Experience</div>
+    {% for exp in experience %}
+    {% if exp.company or exp.role %}
+    <div class="entry">
+        <div class="entry-header">
+            <span>{{ exp.company }}</span>
+            <span>{{ exp.period }}</span>
+        </div>
+        <div class="entry-sub">{{ exp.role }}</div>
+        {% if exp.description %}
+        <div class="description">{{ exp.description }}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if skills or interests %}
+<div class="section">
+    <div class="section-title">Skills &amp; Additional Information</div>
+    {% if skills %}
+    <div><strong>Core Skills:</strong> {{ skills }}</div>
+    {% endif %}
+    {% if interests %}
+    <div><strong>Interests:</strong> {{ interests }}</div>
+    {% endif %}
+</div>
+{% endif %}
