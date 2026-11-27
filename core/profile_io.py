@@ -1,7 +1,8 @@
 # JSON-profile export/import & empty elements factory
 import json
 import uuid
-import streamlit as st
+
+PROFILE_VERSION = "1.0"
 
 def new_contact_item():
     return {"id": str(uuid.uuid4()), "label": "", "value": ""}
@@ -41,162 +42,178 @@ def new_experience_item():
     }
 
 
-def init_session_state():
-    if "full_name_en" not in st.session_state:
-        st.session_state.full_name_en = ""
-    if "full_name_local" not in st.session_state:
-        st.session_state.full_name_local = ""
-    if "email" not in st.session_state:
-        st.session_state.email = ""
-    if "phone" not in st.session_state:
-        st.session_state.phone = ""
-    if "location" not in st.session_state:
-        st.session_state.location = ""
+def export_profile_json(state):
+    payload = serialize_profile_dict(state)
+    return json.dumps(payload, ensure_ascii=False, indent=2)
 
-    if "extra_contacts" not in st.session_state:
-        st.session_state.extra_contacts = [new_contact_item()]
-
-    if "education_list" not in st.session_state:
-        st.session_state.education_list = [new_education_item()]
-
-    if "experience_list" not in st.session_state:
-        st.session_state.experience_list = [new_experience_item()]
-
-    if "generated_resume" not in st.session_state:
-        st.session_state.generated_resume = None
-
-    if "certifications_list" not in st.session_state:
-        st.session_state.certifications_list = [new_certification_item()]
-
-    if "activities_list" not in st.session_state:
-        st.session_state.activities_list = [new_activity_item()]
-
-
-def export_profile_json():
-    # Сохраняем только кросс-страновые поля (без локального имени для конкретной страны)
+def serialize_profile_dict(state):
+    # Кросс-страновой профиль: без локального имени и специфичных полей заявки
     clean_contacts = [
-        {"label": c["label"], "value": c["value"]}
-        for c in st.session_state.extra_contacts
+        {"label": str(c.get("label", "")), "value": str(c.get("value", ""))}
+        for c in state.get("extra_contacts", [])
+        if isinstance(c, dict)
     ]
     clean_experience = [
         {
-            "period": e["period"],
-            "company": e["company"],
-            "role": e["role"],
-            "description": e["description"],
+            "period": str(e.get("period", "")),
+            "company": str(e.get("company", "")),
+            "role": str(e.get("role", "")),
+            "description": str(e.get("description", "")),
         }
-        for e in st.session_state.experience_list
+        for e in state.get("experience_list", [])
+        if isinstance(e, dict)
     ]
     clean_education = [
         {
-            "institution": ed["institution"],
-            "major": ed["major"],
-            "period": ed["period"],
-            "gpa": ed["gpa"],
+            "institution": str(ed.get("institution", "")),
+            "major": str(ed.get("major", "")),
+            "period": str(ed.get("period", "")),
+            "gpa": str(ed.get("gpa", "")),
         }
-        for ed in st.session_state.education_list
+        for ed in state.get("education_list", [])
+        if isinstance(ed, dict)
     ]
     clean_certifications = [
-        {"name": c["name"], "issuer": c["issuer"], "date": c["date"]}
-        for c in st.session_state.certifications_list
+        {
+            "name": str(c.get("name", "")),
+            "issuer": str(c.get("issuer", "")),
+            "date": str(c.get("date", "")),
+        }
+        for c in state.get("certifications_list", [])
+        if isinstance(c, dict)
     ]
     clean_activities = [
         {
-            "period": a["period"],
-            "organization": a["organization"],
-            "role": a["role"],
-            "description": a["description"],
+            "period": str(a.get("period", "")),
+            "organization": str(a.get("organization", "")),
+            "role": str(a.get("role", "")),
+            "description": str(a.get("description", "")),
         }
-        for a in st.session_state.activities_list
+        for a in state.get("activities_list", [])
+        if isinstance(a, dict)
     ]
-    profile_data = {
-        "version": "1.0",
-        "full_name_en": st.session_state.full_name_en,
-        "email": st.session_state.email,
-        "phone": st.session_state.phone,
-        "location": st.session_state.location,
+
+    emp_types = state.get("employment_types", [])
+    if not isinstance(emp_types, list):
+        emp_types = []
+
+    return {
+        "version": PROFILE_VERSION,
+        "full_name_en": str(state.get("full_name_en", "")),
+        "email": str(state.get("email", "")),
+        "phone": str(state.get("phone", "")),
+        "location": str(state.get("location", "")),
         "extra_contacts": clean_contacts,
         "experience": clean_experience,
         "education": clean_education,
         "certifications": clean_certifications,
         "activities": clean_activities,
-        "target_position": st.session_state.get("target_position", ""),
-        "expected_salary": st.session_state.get("expected_salary", ""),
-        "employment_types": st.session_state.get("employment_types", []),
-        "about_me": st.session_state.get("about_me", ""),
-        "core_skills": st.session_state.get("core_skills", ""),
-        "interests": st.session_state.get("interests", ""),
+        "target_position": str(state.get("target_position", "")),
+        "expected_salary": str(state.get("expected_salary", "")),
+        "employment_types": [str(x) for x in emp_types],
+        "about_me": str(state.get("about_me", "")),
+        "core_skills": str(state.get("core_skills", "")),
+        "interests": str(state.get("interests", "")),
     }
-    return json.dumps(profile_data, ensure_ascii=False, indent=2)
 
+def parse_and_validate_profile(raw_text_or_obj):
+    data = json.loads(raw_text_or_obj) if isinstance(raw_text_or_obj, (str, bytes)) else raw_text_or_obj
+    if not isinstance(data, dict):
+        raise ValueError("Profile JSON must be an object.")
 
-def import_profile_json(uploaded_file):
-    data = json.load(uploaded_file)
-    st.session_state.full_name_en = data.get("full_name_en", "")
-    st.session_state.email = data.get("email", "")
-    st.session_state.phone = data.get("phone", "")
-    st.session_state.location = data.get("location", "")
+    version = str(data.get("version", PROFILE_VERSION))
+    if version != PROFILE_VERSION:
+        raise ValueError(f"Unsupported profile version: {version}")
 
-    st.session_state.target_position = data.get("target_position", "")
-    st.session_state.expected_salary = data.get("expected_salary", "")
-    st.session_state.employment_types = data.get("employment_types", [])
-    st.session_state.about_me = data.get("about_me", "")
-    st.session_state.core_skills = data.get("core_skills", "")
-    st.session_state.interests = data.get("interests", "")
+    for list_key in (
+        "extra_contacts",
+        "experience",
+        "education",
+        "certifications",
+        "activities",
+    ):
+        if list_key in data and data[list_key] is not None and not isinstance(data[list_key], list):
+            raise ValueError(f"Invalid type for '{list_key}'.")
+        if isinstance(data.get(list_key), list) and any(
+            not isinstance(item, dict) for item in data[list_key]
+        ):
+            raise ValueError(f"Invalid item type in '{list_key}'.")
 
-    contacts = data.get("extra_contacts", [])
-    st.session_state.extra_contacts = [
-        {
-            "id": str(uuid.uuid4()),
-            "label": c.get("label", ""),
-            "value": c.get("value", ""),
-        }
-        for c in contacts
-    ] or [new_contact_item()]
+    if "employment_types" in data and not isinstance(data["employment_types"], list):
+        raise ValueError("Invalid type for 'employment_types'.")
+    if any(not isinstance(item, str) for item in data.get("employment_types", [])):
+        raise ValueError("Invalid item type in 'employment_types'.")
 
-    experiences = data.get("experience", [])
-    st.session_state.experience_list = [
-        {
-            "id": str(uuid.uuid4()),
-            "period": e.get("period", ""),
-            "company": e.get("company", ""),
-            "role": e.get("role", ""),
-            "description": e.get("description", ""),
-        }
-        for e in experiences
-    ] or [new_experience_item()]
+    return data
 
-    educations = data.get("education", [])
-    st.session_state.education_list = [
-        {
-            "id": str(uuid.uuid4()),
-            "institution": ed.get("institution", ""),
-            "major": ed.get("major", ""),
-            "period": ed.get("period", ""),
-            "gpa": ed.get("gpa", ""),
-        }
-        for ed in educations
-    ] or [new_education_item()]
+def import_profile_json(raw_text_or_obj):
+    data = parse_and_validate_profile(raw_text_or_obj)
+    emp_types = data.get("employment_types", [])
 
-    certifications = data.get("certifications", [])
-    st.session_state.certifications_list = [
-        {
-            "id": str(uuid.uuid4()),
-            "name": c.get("name", ""),
-            "issuer": c.get("issuer", ""),
-            "date": c.get("date", ""),
-        }
-        for c in certifications
-    ] or [new_certification_item()]
-
-    activities = data.get("activities", [])
-    st.session_state.activities_list = [
-        {
-            "id": str(uuid.uuid4()),
-            "period": a.get("period", ""),
-            "organization": a.get("organization", ""),
-            "role": a.get("role", ""),
-            "description": a.get("description", ""),
-        }
-        for a in activities
-    ] or [new_activity_item()]
+    return {
+        "full_name_en": str(data.get("full_name_en", "")),
+        "full_name_local": "",
+        "email": str(data.get("email", "")),
+        "phone": str(data.get("phone", "")),
+        "location": str(data.get("location", "")),
+        "birth_date": None,
+        "target_position": str(data.get("target_position", "")),
+        "expected_salary": str(data.get("expected_salary", "")),
+        "employment_types": [str(x) for x in emp_types] if isinstance(emp_types, list) else [],
+        "about_me": str(data.get("about_me", "")),
+        "core_skills": str(data.get("core_skills", "")),
+        "interests": str(data.get("interests", "")),
+        "jasoseo_background": "",
+        "jasoseo_personality": "",
+        "jasoseo_motivation": "",
+        "jasoseo_aspiration": "",
+        "jasoseo_special_notes": "",
+        "_json_resume_custom": {},
+        "extra_contacts": [
+            {
+                "id": str(uuid.uuid4()),
+                "label": str(c.get("label", "")) if isinstance(c, dict) else "",
+                "value": str(c.get("value", "")) if isinstance(c, dict) else "",
+            }
+            for c in data.get("extra_contacts") or []
+        ] or [new_contact_item()],
+        "experience_list": [
+            {
+                "id": str(uuid.uuid4()),
+                "period": str(e.get("period", "")) if isinstance(e, dict) else "",
+                "company": str(e.get("company", "")) if isinstance(e, dict) else "",
+                "role": str(e.get("role", "")) if isinstance(e, dict) else "",
+                "description": str(e.get("description", "")) if isinstance(e, dict) else "",
+            }
+            for e in data.get("experience") or []
+        ] or [new_experience_item()],
+        "education_list": [
+            {
+                "id": str(uuid.uuid4()),
+                "institution": str(ed.get("institution", "")) if isinstance(ed, dict) else "",
+                "major": str(ed.get("major", "")) if isinstance(ed, dict) else "",
+                "period": str(ed.get("period", "")) if isinstance(ed, dict) else "",
+                "gpa": str(ed.get("gpa", "")) if isinstance(ed, dict) else "",
+            }
+            for ed in data.get("education") or []
+        ] or [new_education_item()],
+        "certifications_list": [
+            {
+                "id": str(uuid.uuid4()),
+                "name": str(c.get("name", "")) if isinstance(c, dict) else "",
+                "issuer": str(c.get("issuer", "")) if isinstance(c, dict) else "",
+                "date": str(c.get("date", "")) if isinstance(c, dict) else "",
+            }
+            for c in data.get("certifications") or []
+        ] or [new_certification_item()],
+        "activities_list": [
+            {
+                "id": str(uuid.uuid4()),
+                "period": str(a.get("period", "")) if isinstance(a, dict) else "",
+                "organization": str(a.get("organization", "")) if isinstance(a, dict) else "",
+                "role": str(a.get("role", "")) if isinstance(a, dict) else "",
+                "description": str(a.get("description", "")) if isinstance(a, dict) else "",
+            }
+            for a in data.get("activities") or []
+        ] or [new_activity_item()],
+    }

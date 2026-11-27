@@ -3,13 +3,16 @@
     {% for link in extra_contacts %}
         {% if link.value and link.value.strip() %}
             {% set formatted_val = link.value.strip() | contact_link %}
-            {% set line = (link.label ~ ": " if link.label and link.label.strip() else "") ~ formatted_val %}
-            {% set _ = ns.items.append(line | safe) %}
+            {% if link.label and link.label.strip() %}
+                {% set _ = ns.items.append((link.label.strip() ~ ": ", formatted_val)) %}
+            {% else %}
+                {% set _ = ns.items.append(("", formatted_val)) %}
+            {% endif %}
         {% endif %}
     {% endfor %}
     {% if ns.items %}
-        {% for item in ns.items %}
-            <div>{{ item }}</div>
+        {% for prefix, formatted_val in ns.items %}
+            <div>{% if prefix %}{{ prefix }}{% endif %}{{ formatted_val }}</div>
         {% endfor %}
     {% else %}
         -
@@ -20,7 +23,7 @@
     {% for link in extra_contacts %}
         {% if link.value %}
             <div class="extra-contact-item">
-                {% if link.label %}{{ link.label }}: {% endif %}{{ link.value | contact_link | safe }}
+                {% if link.label %}{{ link.label }}: {% endif %}{{ link.value | contact_link }}
             </div>
         {% endif %}
     {% endfor %}

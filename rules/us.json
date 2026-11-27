@@ -1,90 +1,37 @@
 {
   "country_code": "US",
   "country_name": "United States",
+  "template": "us_template.html",
   "layout_rules": {
     "salary_allowed": false,
     "employment_type_allowed": false,
     "interests_allowed": true,
     "summary_allowed": true,
-    "max_pages": 1,
     "photo_allowed": false,
     "birthdate_allowed": false,
-    "marital_status_allowed": false,
-    "references_line_allowed": false,
     "jasoseo_allowed": false,
-    "margin_inches_min": 1.0,
-    "font_size_min_pt": 10
+    "local_name_allowed": false
   },
-  "sections_order": [
-    "header",
-    "objective",
-    "education",
-    "experience",
-    "leadership",
-    "skills_and_interests"
-  ],
-  "sections_config": {
-    "header": {
-      "required_fields": [
-        "full_name",
-        "phone",
-        "email",
-        "location"
-      ],
-      "optional_fields": [
-        "linkedin",
-        "website"
-      ],
-      "forbidden_fields": [
-        "photo",
-        "age",
-        "birth_date",
-        "gender",
-        "marital_status"
-      ]
-    },
-    "objective": {
-      "enabled": true,
-      "description": "Optional summary or career objective focusing on what you bring to the employer."
-    },
-    "education": {
-      "required_fields": [
-        "institution",
-        "degree",
-        "location",
-        "graduation_date"
-      ],
-      "optional_fields": [
-        "gpa",
-        "relevant_coursework",
-        "honors"
-      ],
-      "date_format": "Month Year",
-      "sorting": "reverse_chronological"
-    },
-    "experience": {
-      "required_fields": [
-        "title",
-        "organization",
-        "location",
-        "start_date",
-        "end_date",
-        "bullet_points"
-      ],
-      "description": "Descriptions must begin with action verbs and focus on accomplishments/quantifiable results.",
-      "sorting": "reverse_chronological"
-    },
-    "leadership": {
-      "enabled": true,
-      "description": "Extracurricular leadership, student groups, or community service demonstrating soft skills."
-    },
-    "skills_and_interests": {
-      "enabled": true,
-      "categories": [
-        "Technical",
-        "Languages",
-        "Interests"
-      ]
+  "form_text": {
+    "personal_info_title": "Personal Information",
+    "full_name_label": "Full Name",
+    "local_name_label": "Full Name (Korean / Local — Optional)",
+    "location_placeholder": "e.g., New York, NY",
+    "experience_section_title": "Work Experience",
+    "experience_period_label": "Period",
+    "experience_period_placeholder": "e.g., Jan 2024 - Present",
+    "education_section_title": "Education",
+    "education_period_label": "Study Period",
+    "education_period_placeholder": "e.g., Sep 2022 - Jun 2026",
+    "gpa_label": "GPA (Optional)",
+    "gpa_placeholder": "e.g., 3.8 / 4.0",
+    "certification_date_placeholder": "e.g., May 2025",
+    "activity_period_placeholder": "e.g., Mar 2023 - Aug 2024"
+  },
+  "warnings": [
+    {
+      "condition": "has_birth_date",
+      "message": "Date of birth is usually left off U.S. resumes. This template does not display it; check any employer-specific instructions."
     }
-  }
+  ]
 }

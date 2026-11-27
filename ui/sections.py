@@ -11,16 +11,13 @@ from core.profile_io import (
 from core.validators import is_valid_email
 
 
-def render_personal_info_section(country_code, rules, layout_rules):
-    section_1_title = (
-        "1. Personal Information"
-        if country_code == "US"
-        else f"1. {rules['sections_config']['personal_info']['korean_header']} (Personal Info)"
-    )
-    st.header(section_1_title)
+def render_personal_info_section(rules, layout_rules):
+    form_text = rules["form_text"]
+    st.header(f"1. {form_text['personal_info_title']}")
 
     photo_allowed = layout_rules.get("photo_allowed", False)
     birthdate_allowed = layout_rules.get("birthdate_allowed", False)
+    local_name_allowed = layout_rules.get("local_name_allowed", False)
 
     photo_base64 = None
     if photo_allowed:
@@ -33,13 +30,14 @@ def render_personal_info_section(country_code, rules, layout_rules):
                 photo_base64 = base64.b64encode(uploaded_photo.read()).decode("utf-8")
         with col2:
             st.session_state.full_name_en = st.text_input(
-                "Full Name (English)", value=st.session_state.full_name_en
+                form_text["full_name_label"], value=st.session_state.full_name_en
             )
-            st.session_state.full_name_local = st.text_input(
-                "Full Name (Korean / Local — Optional)",
-                value=st.session_state.full_name_local,
-                placeholder="Optional if you do not speak Korean",
-            )
+            if local_name_allowed:
+                st.session_state.full_name_local = st.text_input(
+                    form_text["local_name_label"],
+                    value=st.session_state.full_name_local,
+                    placeholder="Optional if you do not speak Korean",
+                )
             st.session_state.email = st.text_input(
                 "Primary Email Address",
                 value=st.session_state.email,
@@ -50,8 +48,14 @@ def render_personal_info_section(country_code, rules, layout_rules):
             )
     else:
         st.session_state.full_name_en = st.text_input(
-            "Full Name", value=st.session_state.full_name_en
+            form_text["full_name_label"], value=st.session_state.full_name_en
         )
+        if local_name_allowed:
+            st.session_state.full_name_local = st.text_input(
+                form_text["local_name_label"],
+                value=st.session_state.full_name_local,
+                placeholder="Optional if you do not speak Korean",
+            )
         st.session_state.email = st.text_input(
             "Primary Email Address",
             value=st.session_state.email,
@@ -70,7 +74,7 @@ def render_personal_info_section(country_code, rules, layout_rules):
     st.session_state.location = st.text_input(
         "Location / Address",
         value=st.session_state.location,
-        placeholder="e.g., New York, NY" if country_code == "US" else "e.g., Seoul, South Korea",
+        placeholder=form_text["location_placeholder"],
     )
 
     birth_date = None
@@ -79,6 +83,7 @@ def render_personal_info_section(country_code, rules, layout_rules):
             "Date of Birth",
             min_value=date(1950, 1, 1),
             max_value=date.today(),
+            key="birth_date",
         )
 
     st.subheader("Additional Contacts & Links (GitHub, LinkedIn, Secondary Email)")
@@ -168,13 +173,9 @@ def render_career_target_section(layout_rules):
     return target_position, expected_salary, employment_types, about_me
 
 
-def render_experience_section(country_code, rules):
-    section_3_title = (
-        "3. Work Experience"
-        if country_code == "US"
-        else f"3. {rules['sections_config']['experience_and_activities']['korean_header']} (Experience)"
-    )
-    st.header(section_3_title)
+def render_experience_section(rules):
+    form_text = rules["form_text"]
+    st.header(f"3. {form_text['experience_section_title']}")
 
     exp_to_remove = None
     for idx, exp in enumerate(st.session_state.experience_list):
@@ -190,9 +191,9 @@ def render_experience_section(country_code, rules):
                 )
             with col_b:
                 exp["period"] = st.text_input(
-                    "Period",
+                    form_text["experience_period_label"],
                     value=exp["period"],
-                    placeholder="e.g., Jan 2024 - Present" if country_code == "US" else "e.g., 2024.01 - 2026.11",
+                    placeholder=form_text["experience_period_placeholder"],
                     key=f"exp_period_{eid}",
                 )
             exp["description"] = st.text_area(
@@ -216,13 +217,9 @@ def render_experience_section(country_code, rules):
         st.rerun()
 
 
-def render_education_section(country_code, rules):
-    section_4_title = (
-        "4. Education"
-        if country_code == "US"
-        else f"4. {rules['sections_config']['education']['korean_header']} (Education)"
-    )
-    st.header(section_4_title)
+def render_education_section(rules):
+    form_text = rules["form_text"]
+    st.header(f"4. {form_text['education_section_title']}")
 
     edu_to_remove = None
     for idx, edu in enumerate(st.session_state.education_list):
@@ -240,20 +237,15 @@ def render_education_section(country_code, rules):
                 )
             with col_b:
                 edu["period"] = st.text_input(
-                    "Study Period",
+                    form_text["education_period_label"],
                     value=edu["period"],
-                    placeholder="e.g., Sep 2022 - Jun 2026" if country_code == "US" else "e.g., 2022.09 - 2026.06",
+                    placeholder=form_text["education_period_placeholder"],
                     key=f"edu_period_{uid}",
                 )
-                gpa_label = (
-                    "GPA (Optional — hidden if empty)"
-                    if country_code == "KR"
-                    else "GPA (Optional)"
-                )
                 edu["gpa"] = st.text_input(
-                    gpa_label,
+                    form_text["gpa_label"],
                     value=edu["gpa"],
-                    placeholder="e.g., 4.1 / 4.5" if country_code == "KR" else "e.g., 3.8 / 4.0",
+                    placeholder=form_text["gpa_placeholder"],
                     key=f"edu_gpa_{uid}",
                 )
             if len(st.session_state.education_list) > 1:
@@ -290,7 +282,8 @@ def render_skills_and_interests_section(layout_rules):
     return core_skills, interests
 
 
-def render_certifications_section(country_code):
+def render_certifications_section(rules):
+    form_text = rules["form_text"]
     st.header("6. Certifications & Licenses")
 
     cert_to_remove = None
@@ -316,7 +309,7 @@ def render_certifications_section(country_code):
                 cert["date"] = st.text_input(
                     "Date",
                     value=cert["date"],
-                    placeholder="e.g., 2025.05" if country_code == "KR" else "e.g., May 2025",
+                    placeholder=form_text["certification_date_placeholder"],
                     key=f"cert_date_{cid}",
                 )
             if len(st.session_state.certifications_list) > 1:
@@ -336,7 +329,8 @@ def render_certifications_section(country_code):
         st.rerun()
 
 
-def render_activities_section(country_code):
+def render_activities_section(rules):
+    form_text = rules["form_text"]
     st.header("7. Leadership, Activities & Volunteering")
 
     act_to_remove = None
@@ -360,7 +354,7 @@ def render_activities_section(country_code):
                 act["period"] = st.text_input(
                     "Period",
                     value=act["period"],
-                    placeholder="e.g., 2023.03 - 2024.08" if country_code == "KR" else "e.g., Mar 2023 - Aug 2024",
+                    placeholder=form_text["activity_period_placeholder"],
                     key=f"act_period_{aid}",
                 )
             act["description"] = st.text_area(

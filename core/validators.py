@@ -1,15 +1,9 @@
 # Validation (email, etc.) and cleanup
 import re
-import streamlit as st
 
-def get_safe_name():
-    display_name = (
-        st.session_state.get("full_name_en", "").strip()
-        or st.session_state.get("full_name_local", "").strip()
-        or "Resume"
-    )
+def build_safe_name(full_name_en="", full_name_local="", fallback="Resume"):
+    display_name = (full_name_en or "").strip() or (full_name_local or "").strip() or fallback
     return re.sub(r"[^\w\-]", "_", display_name)
-
 
 def is_valid_email(email_str):
     if not email_str:

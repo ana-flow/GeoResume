@@ -1,8 +1,10 @@
 # Jinja2 environment, filters (contact-link), render and dark preview
 import html
 import json
-from jinja2 import Environment, FileSystemLoader
-
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
+from datetime import datetime
+from core.rules_loader import get_template_filename
 def format_contact_link(val):
     v = (val or "").strip()
     if not v:
@@ -23,16 +25,63 @@ def format_contact_link(val):
 
     safe_href = html.escape(href, quote=True)
     target = "" if href.startswith("mailto:") else ' target="_blank" rel="noopener noreferrer"'
-    return f'<a href="{safe_href}"{target}>{safe_text}</a>'
+    return Markup(f'<a href="{safe_href}"{target}>{safe_text}</a>')
 
+def build_resume_context(
+    state,
+    photo_base64=None,
+    birth_date=None,
+    target_position="",
+    expected_salary=None,
+    employment_types=None,
+    about_me=None,
+    core_skills="",
+    interests=None,
+    now=None,
+):
+    current_dt = now or datetime.now()
+    return {
+        "personal_info": {
+            "full_name_en": state.get("full_name_en", ""),
+            "full_name_local": state.get("full_name_local", ""),
+            "email": state.get("email", ""),
+            "phone": state.get("phone", ""),
+            "location": state.get("location", ""),
+            "birth_date": str(birth_date) if birth_date else None,
+            "photo_base64": photo_base64,
+        },
+        "extra_contacts": state.get("extra_contacts", []),
+        "career_target": {
+            "position": target_position,
+            "expected_salary": expected_salary,
+            "employment_types": employment_types or [],
+            "summary": about_me,
+        },
+        "experience": state.get("experience_list", []),
+        "education": state.get("education_list", []),
+        "skills": core_skills,
+        "interests": interests,
+        "current_date": current_dt.strftime("%Y년 %m월 %d일"),
+        "certifications": state.get("certifications_list", []),
+        "activities": state.get("activities_list", []),
+        "jasoseo": {
+            "background": state.get("jasoseo_background", ""),
+            "personality": state.get("jasoseo_personality", ""),
+            "motivation": state.get("jasoseo_motivation", ""),
+            "aspiration": state.get("jasoseo_aspiration", ""),
+            "special_notes": state.get("jasoseo_special_notes", ""),
+        },
+    }
 
-def render_resume_html(country_code, context):
-    env = Environment(loader=FileSystemLoader("templates"))
+def render_resume_html(country_code, context, rules=None):
+    env = Environment(
+        loader=FileSystemLoader("templates"),
+        autoescape=select_autoescape(["html", "xml"]),
+    )
     env.filters["contact_link"] = format_contact_link
-    template_file = "us_template.html" if country_code == "US" else "kr_template.html"
+    template_file = get_template_filename(country_code, rules)
     template = env.get_template(template_file)
     return template_file, template.render(context)
-
 
 def make_preview_html(html_str):
     dark_css = """
