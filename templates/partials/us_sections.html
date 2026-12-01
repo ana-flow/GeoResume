@@ -7,7 +7,7 @@
         {% if personal_info.location %}{% set _ = main_contacts.append(personal_info.location) %}{% endif %}
         {% if personal_info.phone %}{% set _ = main_contacts.append(personal_info.phone) %}{% endif %}
         {% if personal_info.email %}{% set _ = main_contacts.append(personal_info.email | contact_link | safe) %}{% endif %}
-        {{ main_contacts | join(" &bull; ") }}
+        {{ main_contacts | join(" • ") }}
     </div>
     {{ render_us_extra_contacts(extra_contacts) }}
 </div>

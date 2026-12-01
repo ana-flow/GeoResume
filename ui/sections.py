@@ -1,3 +1,5 @@
+# User ui-interface input fields; these functions collect the User's data,
+# and the data then goes into _sections.html (resume file)
 import base64
 from datetime import date
 import streamlit as st
@@ -81,6 +83,7 @@ def render_personal_info_section(rules, layout_rules):
     if birthdate_allowed:
         birth_date = st.date_input(
             "Date of Birth",
+            value=None,
             min_value=date(1950, 1, 1),
             max_value=date.today(),
             key="birth_date",
@@ -180,7 +183,8 @@ def render_experience_section(rules):
     exp_to_remove = None
     for idx, exp in enumerate(st.session_state.experience_list):
         eid = exp["id"]
-        with st.expander(f"Experience #{idx + 1}", expanded=True):
+        with st.container(border=False):
+            st.markdown(f"**Experience #{idx + 1}**")
             col_a, col_b = st.columns(2)
             with col_a:
                 exp["company"] = st.text_input(
@@ -224,7 +228,8 @@ def render_education_section(rules):
     edu_to_remove = None
     for idx, edu in enumerate(st.session_state.education_list):
         uid = edu["id"]
-        with st.expander(f"Education #{idx + 1}", expanded=True):
+        with st.container(border=False):
+            st.markdown(f"**Education #{idx + 1}**")
             col_a, col_b = st.columns(2)
             with col_a:
                 edu["institution"] = st.text_input(
@@ -289,7 +294,8 @@ def render_certifications_section(rules):
     cert_to_remove = None
     for idx, cert in enumerate(st.session_state.certifications_list):
         cid = cert["id"]
-        with st.expander(f"Certification / License #{idx + 1}", expanded=True):
+        with st.container(border=False):
+            st.markdown(f"**Certification / License #{idx + 1}**")
             col_c1, col_c2, col_c3 = st.columns([2, 2, 1])
             with col_c1:
                 cert["name"] = st.text_input(
@@ -336,7 +342,8 @@ def render_activities_section(rules):
     act_to_remove = None
     for idx, act in enumerate(st.session_state.activities_list):
         aid = act["id"]
-        with st.expander(f"Activity #{idx + 1}", expanded=True):
+        with st.container(border=False):
+            st.markdown(f"**Activity #{idx + 1}**")
             col_a1, col_a2, col_a3 = st.columns(3)
             with col_a1:
                 act["organization"] = st.text_input(

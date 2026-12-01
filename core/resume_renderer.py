@@ -1,10 +1,12 @@
 # Jinja2 environment, filters (contact-link), render and dark preview
+#
 import html
 import json
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 from datetime import datetime
 from core.rules_loader import get_template_filename
+
 def format_contact_link(val):
     v = (val or "").strip()
     if not v:

@@ -7,7 +7,7 @@ from core.rules_loader import load_country_catalog
 from core.validators import build_safe_name
 
 def render_sidebar():
-    st.sidebar.title("🎯 Target Market")
+    st.sidebar.title("Target Market")
 
     catalog = load_country_catalog()
     if not catalog:

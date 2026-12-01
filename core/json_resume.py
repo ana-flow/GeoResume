@@ -3,7 +3,6 @@ import json
 import re
 from collections.abc import Mapping
 from datetime import date, datetime
-
 from core.profile_io import (
     new_activity_item,
     new_certification_item,
@@ -23,6 +22,25 @@ _PERIOD_FIELDS = {
     "experience_list": "work",
     "education_list": "education",
     "activities_list": "volunteer",
+}
+_MAPPED_ROOT_FIELDS = {
+    "basics",
+    "work",
+    "education",
+    "skills",
+    "certificates",
+    "volunteer",
+    "interests",
+    "custom",
+}
+_MAPPED_BASICS_FIELDS = {
+    "name",
+    "label",
+    "email",
+    "phone",
+    "summary",
+    "location",
+    "profiles",
 }
 
 
@@ -130,10 +148,35 @@ def _read_custom_extension(data):
     return custom, extension
 
 
+def _read_json_resume_passthrough(data, basics, extension):
+    passthrough = extension.get("json_resume_passthrough")
+    if passthrough is None:
+        passthrough = {
+            "root": {
+                key: copy.deepcopy(value)
+                for key, value in data.items()
+                if key not in _MAPPED_ROOT_FIELDS
+            },
+            "basics": {
+                key: copy.deepcopy(value)
+                for key, value in basics.items()
+                if key not in _MAPPED_BASICS_FIELDS
+            },
+        }
+    if not isinstance(passthrough, dict):
+        raise ValueError("Invalid type for 'custom.georesume.json_resume_passthrough'.")
+    root = passthrough.get("root", {})
+    basics_fields = passthrough.get("basics", {})
+    if not isinstance(root, dict) or not isinstance(basics_fields, dict):
+        raise ValueError("Invalid type for 'custom.georesume.json_resume_passthrough'.")
+    return copy.deepcopy({"root": root, "basics": basics_fields})
+
+# Reads s standard document `JSON Resume` and transforms it into a GeoResume state structure
 def import_json_resume(raw_text_or_obj):
     data = _parse_document(raw_text_or_obj)
     basics = _object(data, "basics")
     custom, extension = _read_custom_extension(data)
+    json_resume_passthrough = _read_json_resume_passthrough(data, basics, extension)
 
     location = _object(basics, "location")
     location_parts = [
@@ -275,6 +318,7 @@ def import_json_resume(raw_text_or_obj):
             for index, item in enumerate(volunteer)
         ] or [new_activity_item()],
         "_json_resume_custom": copy.deepcopy(custom),
+        "_json_resume_passthrough": json_resume_passthrough,
     }
     state["jasoseo_background"] = _text(jasoseo.get("background"), "custom.georesume.jasoseo.background")
     state["jasoseo_personality"] = _text(jasoseo.get("personality"), "custom.georesume.jasoseo.personality")
@@ -360,6 +404,15 @@ def serialize_json_resume(state):
     if location:
         basics["location"] = {"address": location}
 
+    passthrough = state.get("_json_resume_passthrough", {})
+    if not isinstance(passthrough, dict):
+        raise ValueError("Invalid type for '_json_resume_passthrough'.")
+    passthrough_root = passthrough.get("root", {})
+    passthrough_basics = passthrough.get("basics", {})
+    if not isinstance(passthrough_root, dict) or not isinstance(passthrough_basics, dict):
+        raise ValueError("Invalid type for '_json_resume_passthrough'.")
+    basics = {**copy.deepcopy(passthrough_basics), **basics}
+
     skills_text = _state_text(state, "core_skills")
     skills = [
         {"name": item.strip()}
@@ -374,6 +427,7 @@ def serialize_json_resume(state):
     ]
 
     json_resume = {
+        **copy.deepcopy(passthrough_root),
         "basics": basics,
         "work": [
             {
@@ -442,6 +496,10 @@ def serialize_json_resume(state):
                 name: [_text(item.get("period"), f"{key}.period") for item in items]
                 for key, name in _PERIOD_FIELDS.items()
                 for items in [_state_items(state, key)]
+            },
+            "json_resume_passthrough": {
+                "root": copy.deepcopy(passthrough_root),
+                "basics": copy.deepcopy(passthrough_basics),
             },
         }
     )

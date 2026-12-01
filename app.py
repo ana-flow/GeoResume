@@ -1,6 +1,5 @@
 # Entrance point
 import streamlit as st
-
 from core.profile_io import (
     new_activity_item,
     new_certification_item,
@@ -58,7 +57,7 @@ def init_session_state():
 
 st.set_page_config(
     page_title="GeoResume - Smart Resume Builder",
-    page_icon="📄",
+    page_icon="📃",
     layout="centered",
 )
 
@@ -67,7 +66,7 @@ init_session_state()
 country_code, rules = render_sidebar()
 layout_rules = get_layout_rules(rules)
 
-st.title("📄 GeoResume Builder")
+st.title("📃 GeoResume Builder")
 st.write(
     "Fill out your profile once — the system automatically adapts fields and"
     " document layout to local legal and cultural standards."
@@ -88,7 +87,7 @@ render_jasoseo_section(layout_rules)
 
 st.divider()
 for warning in evaluate_profile_warnings(st.session_state, rules):
-    st.info(f"💡 {warning}")
+    st.info(f"⚠️ {warning}")
 
 if st.button("Generate Resume", type="primary"):
     display_name = (

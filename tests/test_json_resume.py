@@ -56,6 +56,43 @@ class JsonResumeAdapterTests(unittest.TestCase):
         self.assertEqual(state["activities_list"][0]["description"], "Helped locally")
         self.assertEqual(state["interests"], "Chess")
 
+    def test_round_trip_preserves_unmapped_json_resume_fields(self):
+        document = {
+            "$schema": "https://jsonresume.org/schema",
+            "basics": {
+                "name": "Alex Example",
+                "url": "https://alex.example",
+                "image": "https://alex.example/photo.png",
+            },
+            "projects": [{"name": "Open source", "keywords": ["Python"]}],
+            "languages": [{"language": "English", "fluency": "Native"}],
+            "awards": [{"title": "Community Award", "awarder": "Example Org"}],
+            "publications": [{"name": "A Paper", "publisher": "Example Press"}],
+            "references": [{"name": "A Colleague", "reference": "Great teammate."}],
+            "meta": {"version": "1.0.0"},
+            "future_section": {"kept": True},
+        }
+
+        state = import_json_resume(document)
+        state["full_name_en"] = "Alex Updated"
+        exported = serialize_json_resume(state)
+        round_tripped = serialize_json_resume(import_json_resume(exported))
+
+        for field in (
+            "$schema",
+            "projects",
+            "languages",
+            "awards",
+            "publications",
+            "references",
+            "meta",
+            "future_section",
+        ):
+            self.assertEqual(round_tripped[field], document[field])
+        self.assertEqual(round_tripped["basics"]["name"], "Alex Updated")
+        self.assertEqual(round_tripped["basics"]["url"], document["basics"]["url"])
+        self.assertEqual(round_tripped["basics"]["image"], document["basics"]["image"])
+
     def test_round_trip_preserves_georesume_extension_and_omits_photo(self):
         state = {
             "full_name_en": "Alex Example",

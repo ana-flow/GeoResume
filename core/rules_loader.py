@@ -104,7 +104,6 @@ def load_country_rules(country_code):
         None,
     )
 
-
 def get_layout_rules(rules):
     if not isinstance(rules, dict):
         return {}
